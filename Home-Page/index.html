@@ -206,10 +206,23 @@ function menu(on){nav.classList.toggle('show',on);toggle.setAttribute('aria-expa
 toggle.onclick=()=>menu(!nav.classList.contains('show'));nav.onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 document.querySelectorAll('a[href="#ask"]').forEach(a=>a.onclick=()=>ask.elements.person.focus({preventScroll:true}));
-document.querySelectorAll('.pick').forEach(btn=>btn.onclick=()=>{
- btn.parentElement.querySelectorAll('.pick').forEach(el=>el.setAttribute('aria-expanded',String(el===btn)));
- if(btn.getBoundingClientRect().top<0)btn.scrollIntoView({block:'start'});
+const mobilePanels = window.matchMedia('(max-width: 800px)');
+document.querySelectorAll('.picker').forEach(group=>{
+ const buttons = [...group.querySelectorAll('.pick')];
+ const collapsible = group.closest('#services, #models');
+ let selected = buttons.find(btn=>btn.getAttribute('aria-expanded')==='true') || buttons[0];
+ function show(active){
+   buttons.forEach(btn=>btn.setAttribute('aria-expanded', String(btn===active)));
+ }
+ buttons.forEach(btn=>btn.onclick=()=>{
+   const closing = collapsible && mobilePanels.matches && btn.getAttribute('aria-expanded')==='true';
+   selected=btn;
+   show(closing ? null : btn);
+   if(btn.getBoundingClientRect().top<0)btn.scrollIntoView({block:'start'});
+ });
+ if(collapsible) mobilePanels.addEventListener('change',e=>{if(!e.matches)show(selected)});
 });
+
 const rail=document.querySelector('.rail'),belt=rail.firstElementChild,copy=belt.cloneNode(true);
 const descriptions=[
 'Process supplier invoices and organise supporting documents for payment approval.',
